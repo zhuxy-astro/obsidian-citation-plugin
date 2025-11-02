@@ -36,6 +36,7 @@ You can set up your own template for both the title and content of literature no
 * {{citekey}}
 * {{abstract}}
 * {{authorString}}
+* {{firstAuthor}}
 * {{containerTitle}}
 * {{DOI}}
 * {{eprint}}
@@ -75,3 +76,7 @@ MIT License.
 [2]: https://retorque.re/zotero-better-bibtex/
 [3]: https://pandoc.org/MANUAL.html#extension-citations
 [4]: http://www.bibtex.org/
+
+## My Feature
+I have added `firstAuthor` field beside the already existed `authorString` one. The changes are mainly made in `src/types.ts`.
+In order to enable this, first run `npm install` to install the dependencies, then run `npm run build` to compile the code. A new file (untracked by git) called `main.js` will be generated in the root directory. Then this file should be linked into Obsidian's plugin folder to test the changes.

@@ -16,6 +16,7 @@ export const TEMPLATE_VARIABLES = {
   citekey: 'Unique citekey',
   abstract: '',
   authorString: 'Comma-separated list of author names',
+  firstAuthor: 'Last name of the first author',
   containerTitle:
     'Title of the container holding the reference (e.g. book title for a book chapter, or the journal title for a journal article)',
   DOI: '',
@@ -51,6 +52,7 @@ export class Library {
 
       abstract: entry.abstract,
       authorString: entry.authorString,
+      firstAuthor: entry.firstAuthor,
       containerTitle: entry.containerTitle,
       DOI: entry.DOI,
       eprint: entry.eprint,
@@ -139,6 +141,8 @@ export abstract class Entry {
    * A comma-separated list of authors, each of the format `<firstname> <lastname>`.
    */
   public abstract authorString?: string;
+
+  public abstract firstAuthor?: string;
 
   /**
    * The name of the container for this reference -- in the case of a book
@@ -268,6 +272,12 @@ export class EntryCSLAdapter extends Entry {
   get authorString(): string | null {
     return this.data.author
       ? this.data.author.map((a) => `${a.given} ${a.family}`).join(', ')
+      : null;
+  }
+
+  get firstAuthor(): string | null {
+    return this.data.author && this.data.author.length > 0
+      ? this.data.author[0].family
       : null;
   }
 
@@ -436,6 +446,18 @@ export class EntryBibLaTeXAdapter extends Entry {
       return names.join(', ');
     } else {
       return this.data.fields.author?.join(', ');
+    }
+  }
+
+  get firstAuthor() {
+    if (this.data.creators.author && this.data.creators.author.length > 0) {
+      const name = this.data.creators.author[0];
+      if (name.literal) return name.literal;
+      // const parts = [name.firstName, name.prefix, name.lastName, name.suffix];
+      // return parts.filter((x) => x).join(' ');
+      return name.lastName;
+    } else if (this.data.fields.author?.length > 0) {
+      return this.data.fields.author[0].split(',')[0];
     }
   }
 
